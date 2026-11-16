@@ -1,20 +1,26 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=venom&color=0:0d2147,100:1a3a6b&height=200&text=Enzo%20Yuri&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=50&desc=FULL%20STACK%20DEVELOPER&descAlignY=70&descColor=58a6ff&descSize=14&fontAlign=50&fontFamily=Raleway" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=venom&color=0:1b4d2e,50:c9a227,100:1b4d2e&height=200&text=Enzo%20Yuri&fontSize=52&fontColor=f5e6a8&animation=fadeIn&fontAlignY=50&desc=FULL%20STACK%20DEVELOPER&descAlignY=70&descColor=f5e6a8&descSize=14&fontAlign=50&fontFamily=Raleway" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1200&color=C9A227&center=true&vCenter=true&width=620&repeat=true&lines=It%27s+dangerous+to+go+alone%21+Take+this+code;Backend+%C2%B7+Frontend+%C2%B7+Data;Always+looking+for+the+next+quest" alt="Typing" />
 </p>
 
 <p align="center">
   <a href="mailto:enzobalieiro201@gmail.com">
-    <img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white"/>
+    <img src="https://img.shields.io/badge/Email-1b4d2e?style=for-the-badge&logo=gmail&logoColor=f5e6a8"/>
   </a>
   <a href="https://wa.me/5591981795712">
-    <img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"/>
+    <img src="https://img.shields.io/badge/WhatsApp-1b4d2e?style=for-the-badge&logo=whatsapp&logoColor=f5e6a8"/>
   </a>
-  <img src="https://img.shields.io/badge/Belém%2FPA-1a3a6b?style=for-the-badge&logo=googlemaps&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Belém%2FPA-c9a227?style=for-the-badge&logo=googlemaps&logoColor=1b4d2e"/>
 </p>
+
+<p align="center">▲ &nbsp; ▲ ▲</p>
 
 <br>
 
-## 🧑‍💻 About Me
+## Profile
 
 Computer Science student (UNAMA) currently interning as a **Full Stack Developer at Mônaco Diesel**, building and maintaining internal systems end-to-end — from the database and backend logic to the interfaces on top of it.
 
@@ -27,9 +33,11 @@ Computer Science student (UNAMA) currently interning as a **Full Stack Developer
 | 🗣️ **Languages** | Portuguese (native) · English (intermediate) |
 | ⚡ **Fun fact** | Started with HTML, CSS and JavaScript — growing into backend and data ever since |
 
+<p align="center">▲ &nbsp; ▲ ▲</p>
+
 <br>
 
-## 💼 Experience
+## 📜Experience
 
 ### Mônaco Diesel — Computer Science Intern
 
@@ -57,9 +65,11 @@ Computer Science student (UNAMA) currently interning as a **Full Stack Developer
 </tr>
 </table>
 
+<p align="center">▲ &nbsp; ▲ ▲</p>
+
 <br>
 
-## 🧰 Tech Stack
+## 🛡️Tech Stack
 
 **Backend**
 
@@ -85,3 +95,7 @@ Computer Science student (UNAMA) currently interning as a **Full Stack Developer
 <img src="https://img.shields.io/badge/VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white"/>
 
 <br>
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1b4d2e,50:c9a227,100:1b4d2e&height=100&section=footer" width="100%" />
+</p>
