@@ -32,6 +32,10 @@ jobs:
           s = open(p, encoding="utf-8").read()
           s = s.replace("--cb:#1b1f230a", "--cb:#00000000")
           x, y, w, h = re.search(r'viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"', s).groups()
+          # barra de título de 38 px, como a tela de projetos: abre 12 px a mais no topo
+          y, h = str(float(y) - 12), str(float(h) + 12)
+          s = re.sub(r'viewBox="[^"]*"', f'viewBox="{x} {y} {w} {h}"', s, count=1)
+          s = re.sub(r'(<svg[^>]*?) height="[^"]*"', rf'\1 height="{h}"', s, count=1)
           defs = (
               '<defs>'
               '<filter id="bloom" x="-5%" y="-10%" width="110%" height="120%">'
@@ -52,19 +56,19 @@ jobs:
               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#212327" stroke="#2f3a3c"/>'
               '<g filter="url(#bloom)">'
           )
-          # mesmas bolinhas dos GIFs (12 px, passo de 22 px), desenhadas por cima do filtro
-          bx, by = float(x) + 16 + 6, float(y) + 13 + 6
-          bolinhas = "".join(
-              f'<circle cx="{bx + k * 22}" cy="{by}" r="6" fill="{c}"/>'
-              for k, c in enumerate(["#c85a5a", "#c8aa50", "#5abe82"])
-          ) + f'<text x="{bx + 66}" y="{by + 4}" font-family="monospace" font-size="12" fill="#619093">contributions.sh</text>'
+          # barra de título no mesmo estilo da tela de projetos: nome centralizado e linha separadora
+          cx = float(x) + float(w) / 2
+          titulo = (
+              f'<text x="{cx}" y="{float(y) + 25}" text-anchor="middle" font-family="monospace" font-size="17" fill="#aabec4">contributions.sh</text>'
+              f'<line x1="{x}" x2="{float(x) + float(w)}" y1="{float(y) + 38}" y2="{float(y) + 38}" stroke="#46555a" stroke-width="1"/>'
+          )
           overlay = (
               '</g>'
               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="url(#scan)" pointer-events="none"/>'
               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="url(#vig)" pointer-events="none"/>'
           )
-          s = s.replace("</desc>", "</desc>" + defs + painel, 1)
-          s = s[: s.rindex("</svg>")] + overlay + bolinhas + "</svg>"
+          s = s.replace("</desc>", "</desc>" + defs + painel + titulo, 1)
+          s = s[: s.rindex("</svg>")] + overlay + "</svg>"
           open(p, "w", encoding="utf-8").write(s)
           PY
 

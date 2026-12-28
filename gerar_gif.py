@@ -35,6 +35,7 @@ PROJETOS = [
 # --------------------------------
 
 W, H = 1000, 480
+BARRA = 38  # altura da barra de título da janela de projetos
 BG = (33, 35, 39)
 CIANO = (120, 245, 255)
 TOM_ARTE = (97, 144, 147)
@@ -157,13 +158,28 @@ def quadros_gif(caminho, corte=(130, 0, 390, 273), largura=458, lado="esq", gama
     return out
 
 
-def bolinhas(d, x=16, y=13):
-    """Três bolinhas de janela de terminal."""
-    for k, c in enumerate([(200, 90, 90), (200, 170, 80), (90, 190, 130)]):
-        d.ellipse([x + k * 22, y, x + 12 + k * 22, y + 12], fill=c)
+CORES_BOLINHAS = [(47, 122, 128), (79, 176, 182), (120, 245, 255)]  # teal escuro, teal médio, ciano
 
 
-def crt(im, txt):
+def bolinhas(d, x=16, y=13, indices=None):
+    """Três bolinhas de janela de terminal (desenhadas depois do filtro CRT)."""
+    for k, c in enumerate(CORES_BOLINHAS):
+        d.ellipse([x + k * 22, y, x + 12 + k * 22, y + 12], fill=c if indices is None else indices[k])
+
+
+def quantiza(im, janela=False):
+    """Reduz as cores do quadro; com janela=True reserva 3 posições para as bolinhas."""
+    if not janela:
+        return im.quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    q = im.quantize(colors=45, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    pal = q.getpalette()[:45 * 3]
+    pal += [v for c in CORES_BOLINHAS for v in c]
+    q.putpalette(pal + [0] * (768 - len(pal)))
+    bolinhas(ImageDraw.Draw(q), indices=[45, 46, 47])
+    return q
+
+
+def crt(im, txt, janela=False):
     """Efeito de monitor antigo: bloom no texto, leve desfoque e linhas de varredura."""
     suave = txt.filter(ImageFilter.GaussianBlur(0.7))
     bloom_fino = txt.filter(ImageFilter.GaussianBlur(2.0)).point(lambda v: int(v * 0.9))
@@ -176,6 +192,8 @@ def crt(im, txt):
     for y in range(1, im.height, 2):
         ds.line([(0, y), (im.width, y)], fill=212)
     im = ImageChops.multiply(im, Image.merge("RGB", (scan, scan, scan)))
+    if janela:  # bolinhas depois do filtro, para manter as cores nítidas
+        bolinhas(ImageDraw.Draw(im))
     return im
 
 
@@ -184,7 +202,6 @@ def quadro(arte, titulo, linhas_prontas, parcial, cursor):
     im.paste(arte, (W - arte.width, 0), arte)
     txt = Image.new("RGB", (W, H), (0, 0, 0))
     d = ImageDraw.Draw(txt)
-    bolinhas(d)
     d.text((10, 40), "> " + USUARIO, font=FONT_B, fill=CIANO)
     d.text((10, 68), titulo, font=FONT_G, fill=VERDE)
     y = 137
@@ -219,7 +236,7 @@ def gerar(saida, titulo, linhas, arte_lista):
     def add(parcial, cursor, dur):
         nonlocal k
         q = quadro(arte_lista[k % len(arte_lista)], titulo, prontas, parcial, cursor)
-        quadros.append(q.quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
+        quadros.append(quantiza(q))
         durs.append(dur); k += 1
     for linha in linhas:
         for n in range(0, len(linha) + 1, 4):
@@ -238,6 +255,13 @@ def gerar(saida, titulo, linhas, arte_lista):
 FONT_P = ImageFont.truetype(str(AQUI / "fonts" / "ShareTechMono-Regular.ttf"), 21)
 CINZA = (170, 190, 196)
 CLARO = (150, 215, 215)
+
+
+def barra_titulo(d, largura, nome):
+    """Barra de título da janela: nome centralizado e linha separadora."""
+    d.text((largura // 2, 8), nome, font=FONT_P, fill=CINZA, anchor="mt")
+    d.line([(0, BARRA), (largura, BARRA)], fill=(70, 85, 90), width=1)
+
 WP, HP = 1000, 600
 PASSO = 29
 
@@ -271,10 +295,7 @@ def quadro_proj(arte, prontas, parcial, cursor):
     im.paste(arte, ((340 - arte.width) // 2, 38 + (HP - 38 - arte.height) // 2), arte)
     txt = Image.new("RGB", (WP, HP), (0, 0, 0))
     d = ImageDraw.Draw(txt)
-    # barra de título da janela
-    bolinhas(d)
-    d.text((WP // 2 - 60, 8), "projects.sh", font=FONT_P, fill=CINZA)
-    d.line([(0, 38), (WP, 38)], fill=(70, 85, 90), width=1)
+    barra_titulo(d, WP, "projects.sh")
     x0, y = 340, 58
     todas = list(prontas) + ([parcial] if parcial is not None else [])
     for linha in todas:
@@ -285,7 +306,7 @@ def quadro_proj(arte, prontas, parcial, cursor):
         if linha is parcial and cursor:
             d.rectangle([x + 2, y + 3, x + 12, y + 24], fill=BRANCO)
         y += PASSO if linha else 12
-    out = crt(im, txt)
+    out = crt(im, txt, janela=True)
     return out
 
 
@@ -305,7 +326,7 @@ def gerar_proj(saida, arte_lista):
     def add(parcial, cursor, dur):
         nonlocal k
         q = quadro_proj(arte_lista[k % len(arte_lista)], prontas, parcial, cursor)
-        quadros.append(q.quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
+        quadros.append(quantiza(q, janela=True))
         durs.append(dur); k += 1
     # texto fixo (sem digitação); só a arte anima
     prontas = list(PROJ_LINHAS[:-1])
@@ -392,7 +413,6 @@ def quadro_sobre(arte, rows, nchars, cursor):
     im.paste(arte, (70, 14), arte)
     txt = Image.new("RGB", (WA, HA), (0, 0, 0))
     d = ImageDraw.Draw(txt)
-    bolinhas(d)
     y0, x0 = BANNER_H + 52, 70
     restante, y, ultimo = nchars, y0, None
     for num, segs in rows:
@@ -433,7 +453,7 @@ def gerar_sobre(saida, arte_lista):
     def add(n, cursor, dur):
         nonlocal k
         q = quadro_sobre(arte_lista[k % len(arte_lista)], rows, n, cursor)
-        quadros.append(q.quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
+        quadros.append(quantiza(q))
         durs.append(dur); k += 1
     # texto fixo (sem digitação); só a imagem anima
     for i in range(len(arte_lista)):
