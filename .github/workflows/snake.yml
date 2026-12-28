@@ -22,7 +22,26 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg?color_snake=#78f5ff&color_dots=#1a2428,#1e4a50,#2f7a80,#4fb0b6,#78f5ff
+            dist/github-snake.svg?color_snake=#78ffb4&color_dots=#2a2f36,#1f5a60,#2f8a90,#4fbcc2,#78f5ff
+
+      - name: Wrap the snake in a terminal panel
+        run: |
+          python3 - <<'PY'
+          import re
+          p = "dist/github-snake.svg"
+          s = open(p, encoding="utf-8").read()
+          s = s.replace("--cb:#1b1f230a", "--cb:#00000000")
+          x, y, w, h = re.search(r'viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"', s).groups()
+          painel = (
+              f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#212327" stroke="#2f3a3c"/>'
+              '<circle cx="-2" cy="-19" r="5" fill="#c85a5a"/>'
+              '<circle cx="14" cy="-19" r="5" fill="#c8aa50"/>'
+              '<circle cx="30" cy="-19" r="5" fill="#5abe82"/>'
+              '<text x="52" y="-15" font-family="monospace" font-size="12" fill="#619093">contributions.sh</text>'
+          )
+          s = s.replace("</desc>", "</desc>" + painel, 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
 
       - name: Upload SVGs
         uses: actions/upload-artifact@v4
