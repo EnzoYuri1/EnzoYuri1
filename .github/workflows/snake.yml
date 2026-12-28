@@ -50,19 +50,21 @@ jobs:
           )
           painel = (
               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#212327" stroke="#2f3a3c"/>'
-              '<circle cx="-2" cy="-19" r="5" fill="#c85a5a"/>'
-              '<circle cx="14" cy="-19" r="5" fill="#c8aa50"/>'
-              '<circle cx="30" cy="-19" r="5" fill="#5abe82"/>'
-              '<text x="52" y="-15" font-family="monospace" font-size="12" fill="#619093">contributions.sh</text>'
               '<g filter="url(#bloom)">'
           )
+          # mesmas bolinhas dos GIFs (12 px, passo de 22 px), desenhadas por cima do filtro
+          bx, by = float(x) + 16 + 6, float(y) + 13 + 6
+          bolinhas = "".join(
+              f'<circle cx="{bx + k * 22}" cy="{by}" r="6" fill="{c}"/>'
+              for k, c in enumerate(["#c85a5a", "#c8aa50", "#5abe82"])
+          ) + f'<text x="{bx + 66}" y="{by + 4}" font-family="monospace" font-size="12" fill="#619093">contributions.sh</text>'
           overlay = (
               '</g>'
               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="url(#scan)" pointer-events="none"/>'
               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="url(#vig)" pointer-events="none"/>'
           )
           s = s.replace("</desc>", "</desc>" + defs + painel, 1)
-          s = s[: s.rindex("</svg>")] + overlay + "</svg>"
+          s = s[: s.rindex("</svg>")] + overlay + bolinhas + "</svg>"
           open(p, "w", encoding="utf-8").write(s)
           PY
 
