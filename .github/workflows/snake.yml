@@ -24,7 +24,7 @@ jobs:
           outputs: |
             dist/github-snake.svg?color_snake=#78ffb4&color_dots=#2a2f36,#1f5a60,#2f8a90,#4fbcc2,#78f5ff
 
-      - name: Wrap the snake in a terminal panel
+      - name: Wrap the snake in a terminal panel with a CRT filter
         run: |
           python3 - <<'PY'
           import re
@@ -32,14 +32,37 @@ jobs:
           s = open(p, encoding="utf-8").read()
           s = s.replace("--cb:#1b1f230a", "--cb:#00000000")
           x, y, w, h = re.search(r'viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"', s).groups()
+          defs = (
+              '<defs>'
+              '<filter id="bloom" x="-5%" y="-10%" width="110%" height="120%">'
+              '<feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/>'
+              '<feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1.1 0" result="g"/>'
+              '<feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>'
+              '</filter>'
+              '<pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse">'
+              '<rect width="4" height="1" y="2" fill="#000" fill-opacity="0.13"/>'
+              '</pattern>'
+              '<radialGradient id="vig" cx="50%" cy="50%" r="75%">'
+              '<stop offset="60%" stop-color="#000" stop-opacity="0"/>'
+              '<stop offset="100%" stop-color="#000" stop-opacity="0.18"/>'
+              '</radialGradient>'
+              '</defs>'
+          )
           painel = (
               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#212327" stroke="#2f3a3c"/>'
               '<circle cx="-2" cy="-19" r="5" fill="#c85a5a"/>'
               '<circle cx="14" cy="-19" r="5" fill="#c8aa50"/>'
               '<circle cx="30" cy="-19" r="5" fill="#5abe82"/>'
               '<text x="52" y="-15" font-family="monospace" font-size="12" fill="#619093">contributions.sh</text>'
+              '<g filter="url(#bloom)">'
           )
-          s = s.replace("</desc>", "</desc>" + painel, 1)
+          overlay = (
+              '</g>'
+              f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="url(#scan)" pointer-events="none"/>'
+              f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="url(#vig)" pointer-events="none"/>'
+          )
+          s = s.replace("</desc>", "</desc>" + defs + painel, 1)
+          s = s[: s.rindex("</svg>")] + overlay + "</svg>"
           open(p, "w", encoding="utf-8").write(s)
           PY
 
