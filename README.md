@@ -11,6 +11,6 @@
 
 <p><img src="assets/projetos.gif" alt="Featured projects: ShopeGo, EcoMonitor and Café Aurora"></p>
 
-<p><img alt="Contribution graph snake" src="https://raw.githubusercontent.com/EnzoYuri1/EnzoYuri1/output/github-snake.svg"></p>
+<p><img alt="Contribution graph snake" src="https://raw.githubusercontent.com/EnzoYuri1/EnzoYuri1/output/github-snake.svg?v=2"></p>
 
 </div>
