@@ -22,8 +22,7 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg
-            dist/github-snake-dark.svg?palette=github-dark
+            dist/github-snake.svg?color_snake=#78f5ff&color_dots=#1a2428,#1e4a50,#2f7a80,#4fb0b6,#78f5ff
 
       - name: Upload SVGs
         uses: actions/upload-artifact@v4
